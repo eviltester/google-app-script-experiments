@@ -1,0 +1,1010 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <base target="_top" />
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Todos</title>
+    <style>
+      :root {
+        --bg: #f3f4f6;
+        --panel: #ffffff;
+        --panel-alt: #e5e7eb;
+        --text: #111827;
+        --muted: #6b7280;
+        --line: #d1d5db;
+        --accent: #0f766e;
+        --accent-strong: #115e59;
+        --success-bg: #dcfce7;
+        --success-text: #166534;
+        --warning-bg: #fff7ed;
+        --shadow: 0 18px 50px rgba(17, 24, 39, 0.08);
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      body {
+        margin: 0;
+        font-family: Georgia, "Times New Roman", serif;
+        color: var(--text);
+        background:
+          radial-gradient(circle at top left, rgba(15, 118, 110, 0.12), transparent 32%),
+          linear-gradient(180deg, #f8fafc 0%, var(--bg) 100%);
+      }
+
+      .app-shell {
+        max-width: 1240px;
+        margin: 0 auto;
+        padding: 24px;
+      }
+
+      .hero {
+        display: grid;
+        grid-template-columns: 1.3fr 1fr;
+        gap: 20px;
+        margin-bottom: 22px;
+      }
+
+      .panel {
+        background: var(--panel);
+        border: 1px solid rgba(17, 24, 39, 0.08);
+        border-radius: 20px;
+        box-shadow: var(--shadow);
+      }
+
+      .hero-copy {
+        padding: 28px;
+      }
+
+      .eyebrow {
+        font-size: 12px;
+        letter-spacing: 0.14em;
+        text-transform: uppercase;
+        color: var(--accent);
+        margin-bottom: 10px;
+      }
+
+      h1 {
+        margin: 0 0 10px;
+        font-size: clamp(2rem, 4vw, 3.4rem);
+        line-height: 0.95;
+      }
+
+      .hero-copy p,
+      .metric-card p,
+      .field-help,
+      .empty-state,
+      .todo-meta,
+      .update-list,
+      .setup-copy,
+      .sheet-context-copy {
+        color: var(--muted);
+      }
+
+      .hero-copy p {
+        margin: 0;
+        font-size: 1rem;
+        line-height: 1.6;
+      }
+
+      .hero-metrics {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 14px;
+        padding: 20px;
+        align-content: stretch;
+      }
+
+      .metric-card {
+        background: linear-gradient(180deg, #fcfffe 0%, #eefbf8 100%);
+        border: 1px solid rgba(15, 118, 110, 0.12);
+        border-radius: 16px;
+        padding: 18px;
+      }
+
+      .metric-card h2 {
+        margin: 0;
+        font-size: 2rem;
+      }
+
+      .metric-card p {
+        margin: 8px 0 0;
+        font-size: 0.92rem;
+      }
+
+      .layout {
+        display: grid;
+        grid-template-columns: 360px 1fr;
+        gap: 20px;
+      }
+
+      .composer,
+      .todo-list,
+      .setup-panel,
+      .sheet-context {
+        padding: 20px;
+      }
+
+      .section-title {
+        margin: 0 0 16px;
+        font-size: 1.1rem;
+      }
+
+      .field {
+        margin-bottom: 14px;
+      }
+
+      label {
+        display: block;
+        font-size: 0.9rem;
+        font-weight: 700;
+        margin-bottom: 6px;
+      }
+
+      input,
+      textarea,
+      select,
+      button {
+        font: inherit;
+      }
+
+      input,
+      textarea,
+      select {
+        width: 100%;
+        border: 1px solid var(--line);
+        border-radius: 12px;
+        padding: 11px 12px;
+        background: #fff;
+        color: var(--text);
+      }
+
+      textarea {
+        min-height: 92px;
+        resize: vertical;
+      }
+
+      .two-up {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 12px;
+      }
+
+      .button-row {
+        display: flex;
+        gap: 10px;
+        flex-wrap: wrap;
+      }
+
+      button {
+        border: 0;
+        border-radius: 999px;
+        padding: 11px 16px;
+        cursor: pointer;
+        transition: transform 120ms ease, background 120ms ease, opacity 120ms ease;
+      }
+
+      button:hover {
+        transform: translateY(-1px);
+      }
+
+      button:disabled {
+        opacity: 0.55;
+        cursor: wait;
+        transform: none;
+      }
+
+      .primary {
+        background: var(--accent);
+        color: #fff;
+      }
+
+      .primary:hover {
+        background: var(--accent-strong);
+      }
+
+      .secondary {
+        background: var(--panel-alt);
+        color: var(--text);
+      }
+
+      .ghost {
+        background: transparent;
+        color: var(--muted);
+        border: 1px solid var(--line);
+      }
+
+      .toolbar {
+        display: grid;
+        grid-template-columns: 1.6fr repeat(3, minmax(120px, 1fr));
+        gap: 12px;
+        margin-bottom: 18px;
+      }
+
+      .todo-grid {
+        display: grid;
+        gap: 14px;
+      }
+
+      .todo-card {
+        border: 1px solid rgba(17, 24, 39, 0.08);
+        border-radius: 18px;
+        padding: 18px;
+        background: linear-gradient(180deg, #ffffff 0%, #fafaf9 100%);
+      }
+
+      .todo-card.done {
+        background: linear-gradient(180deg, #ffffff 0%, #f0fdf4 100%);
+      }
+
+      .todo-head {
+        display: flex;
+        justify-content: space-between;
+        gap: 12px;
+        align-items: start;
+      }
+
+      .todo-head h3 {
+        margin: 0 0 6px;
+        font-size: 1.2rem;
+      }
+
+      .pill {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        padding: 5px 10px;
+        border-radius: 999px;
+        font-size: 0.84rem;
+        font-weight: 700;
+        white-space: nowrap;
+      }
+
+      .pill-done {
+        background: var(--success-bg);
+        color: var(--success-text);
+      }
+
+      .pill-open {
+        background: var(--warning-bg);
+        color: #9a3412;
+      }
+
+      .todo-meta {
+        font-size: 0.88rem;
+        margin-bottom: 12px;
+      }
+
+      .todo-description {
+        white-space: pre-wrap;
+        margin-bottom: 14px;
+        line-height: 1.5;
+      }
+
+      .update-box {
+        background: #f9fafb;
+        border: 1px solid #e5e7eb;
+        border-radius: 14px;
+        padding: 12px;
+        margin-bottom: 14px;
+      }
+
+      .update-box strong {
+        display: block;
+        margin-bottom: 8px;
+      }
+
+      .update-list {
+        white-space: pre-wrap;
+        font-size: 0.92rem;
+        line-height: 1.5;
+      }
+
+      .inline-actions {
+        display: flex;
+        gap: 10px;
+        flex-wrap: wrap;
+      }
+
+      .inline-note {
+        margin-top: 12px;
+        display: none;
+      }
+
+      .inline-note.visible {
+        display: block;
+      }
+
+      .message {
+        margin-bottom: 16px;
+        border-radius: 14px;
+        padding: 12px 14px;
+        display: none;
+      }
+
+      .message.show {
+        display: block;
+      }
+
+      .message.success {
+        background: #ecfdf5;
+        color: #166534;
+      }
+
+      .message.error {
+        background: #fef2f2;
+        color: #991b1b;
+      }
+
+      .empty-state {
+        text-align: center;
+        padding: 38px 20px;
+        border: 1px dashed var(--line);
+        border-radius: 18px;
+      }
+
+      .setup-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 18px;
+      }
+
+      .setup-card {
+        border: 1px solid rgba(17, 24, 39, 0.08);
+        border-radius: 18px;
+        padding: 18px;
+        background: linear-gradient(180deg, #ffffff 0%, #fafaf9 100%);
+      }
+
+      .setup-card h3,
+      .sheet-context h2 {
+        margin: 0 0 10px;
+      }
+
+      .setup-copy,
+      .sheet-context-copy {
+        margin: 0 0 14px;
+        line-height: 1.5;
+      }
+
+      .sheet-context {
+        display: none;
+        margin-bottom: 20px;
+      }
+
+      .sheet-context.visible {
+        display: block;
+      }
+
+      .setup-section {
+        display: none;
+      }
+
+      .setup-section.visible {
+        display: block;
+      }
+
+      .workspace {
+        display: none;
+      }
+
+      .workspace.visible {
+        display: block;
+      }
+
+      a.sheet-link {
+        color: var(--accent-strong);
+        text-decoration: none;
+        font-weight: 700;
+      }
+
+      @media (max-width: 960px) {
+        .hero,
+        .layout,
+        .setup-grid {
+          grid-template-columns: 1fr;
+        }
+
+        .toolbar {
+          grid-template-columns: 1fr;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="app-shell">
+      <section class="hero">
+        <div class="panel hero-copy">
+          <div class="eyebrow">Google Sheets Todo App</div>
+          <h1>Plan in Sheets. Work in a calmer interface.</h1>
+          <p>
+            Each user keeps their own spreadsheet as the source of truth. Create a fresh todo workbook
+            or connect one you already own, then manage tasks here with a cleaner interface.
+          </p>
+        </div>
+        <div class="panel hero-metrics">
+          <div class="metric-card">
+            <div class="eyebrow">Open</div>
+            <h2 id="openCount">0</h2>
+            <p>Todos still in progress</p>
+          </div>
+          <div class="metric-card">
+            <div class="eyebrow">Done</div>
+            <h2 id="doneCount">0</h2>
+            <p>Completed items</p>
+          </div>
+          <div class="metric-card">
+            <div class="eyebrow">Due Soon</div>
+            <h2 id="dueSoonCount">0</h2>
+            <p>Not done and due within 7 days</p>
+          </div>
+          <div class="metric-card">
+            <div class="eyebrow">Filtered</div>
+            <h2 id="filteredCount">0</h2>
+            <p>Items in the current view</p>
+          </div>
+        </div>
+      </section>
+
+      <div id="message" class="message"></div>
+
+      <section id="sheetContext" class="panel sheet-context">
+        <h2 id="sheetName">Connected spreadsheet</h2>
+        <p class="sheet-context-copy" id="sheetSummary"></p>
+        <div class="button-row">
+          <a id="sheetLink" class="sheet-link" href="#" target="_blank" rel="noopener noreferrer">Open spreadsheet</a>
+          <button id="switchSheetButton" class="ghost" type="button">Switch spreadsheet</button>
+        </div>
+      </section>
+
+      <section id="setupSection" class="panel setup-panel setup-section">
+        <div class="eyebrow">Getting Started</div>
+        <h2 class="section-title">Choose where your todos live</h2>
+        <p class="setup-copy">
+          This app stores your sheet selection per user. You can create a fresh todo spreadsheet in your
+          Google Drive or connect an existing spreadsheet that you own.
+        </p>
+        <div class="setup-grid">
+          <div class="setup-card">
+            <h3>Create a new spreadsheet</h3>
+            <p class="setup-copy">
+              Create a ready-to-use spreadsheet with the required <strong>Todos</strong> tab, headers,
+              validation, filters, and formatting.
+            </p>
+            <button id="createSpreadsheetButton" class="primary" type="button">Create my todo spreadsheet</button>
+          </div>
+          <div class="setup-card">
+            <h3>Use an existing spreadsheet</h3>
+            <p class="setup-copy">
+              Paste a Google Sheets URL or raw spreadsheet ID. The app will prepare the required
+              <strong>Todos</strong> tab automatically.
+            </p>
+            <div class="field">
+              <label for="spreadsheetRef">Spreadsheet URL or ID</label>
+              <input
+                id="spreadsheetRef"
+                type="text"
+                placeholder="https://docs.google.com/spreadsheets/d/... or the spreadsheet ID"
+              />
+            </div>
+            <button id="connectSpreadsheetButton" class="secondary" type="button">Use this spreadsheet</button>
+          </div>
+        </div>
+      </section>
+
+      <section id="workspace" class="workspace">
+        <section class="layout">
+          <aside class="panel composer">
+            <h2 class="section-title" id="formTitle">Add Todo</h2>
+            <div class="field">
+              <label for="title">Title</label>
+              <input id="title" type="text" placeholder="Ship the dashboard refresh" />
+            </div>
+            <div class="field">
+              <label for="description">Description</label>
+              <textarea id="description" placeholder="What does done look like?"></textarea>
+            </div>
+            <div class="two-up">
+              <div class="field">
+                <label for="status">Status</label>
+                <select id="status">
+                  <option value="not done">not done</option>
+                  <option value="done">done</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="expectedDate">Expected Date</label>
+                <input id="expectedDate" type="date" />
+              </div>
+            </div>
+            <div class="field">
+              <label for="statusUpdateNote">Status Update Note</label>
+              <textarea
+                id="statusUpdateNote"
+                placeholder="Optional note. It will be timestamped and appended to status_updates."
+              ></textarea>
+              <div class="field-help">This is added as a timestamped line in the spreadsheet field.</div>
+            </div>
+            <div class="button-row">
+              <button class="primary" id="saveButton">Save Todo</button>
+              <button class="secondary" id="resetButton" type="button">New Todo</button>
+            </div>
+          </aside>
+
+          <main class="panel todo-list">
+            <h2 class="section-title">Todo List</h2>
+            <div class="toolbar">
+              <input id="filterQuery" type="search" placeholder="Search title, description, updates, id" />
+              <select id="filterStatus">
+                <option value="all">all statuses</option>
+                <option value="not done">not done</option>
+                <option value="done">done</option>
+              </select>
+              <select id="sortBy">
+                <option value="createdDate">sort: created</option>
+                <option value="expectedDate">sort: expected date</option>
+                <option value="title">sort: title</option>
+                <option value="status">sort: status</option>
+              </select>
+              <select id="sortDirection">
+                <option value="desc">newest / z-a</option>
+                <option value="asc">oldest / a-z</option>
+              </select>
+            </div>
+            <div id="todoGrid" class="todo-grid"></div>
+          </main>
+        </section>
+      </section>
+    </div>
+
+    <script>
+      const state = {
+        todos: [],
+        filters: {
+          query: '',
+          status: 'all',
+          sortBy: 'createdDate',
+          sortDirection: 'desc',
+        },
+        editingId: null,
+        isConfigured: false,
+        spreadsheet: null,
+      };
+
+      const els = {};
+
+      document.addEventListener('DOMContentLoaded', () => {
+        bindElements();
+        bindEvents();
+        loadBootstrap();
+      });
+
+      function bindElements() {
+        [
+          'title',
+          'description',
+          'status',
+          'expectedDate',
+          'statusUpdateNote',
+          'saveButton',
+          'resetButton',
+          'filterQuery',
+          'filterStatus',
+          'sortBy',
+          'sortDirection',
+          'todoGrid',
+          'message',
+          'formTitle',
+          'openCount',
+          'doneCount',
+          'dueSoonCount',
+          'filteredCount',
+          'setupSection',
+          'workspace',
+          'sheetContext',
+          'sheetName',
+          'sheetSummary',
+          'sheetLink',
+          'spreadsheetRef',
+          'createSpreadsheetButton',
+          'connectSpreadsheetButton',
+          'switchSheetButton',
+        ].forEach((id) => {
+          els[id] = document.getElementById(id);
+        });
+      }
+
+      function bindEvents() {
+        els.saveButton.addEventListener('click', saveTodo);
+        els.resetButton.addEventListener('click', resetForm);
+        els.filterQuery.addEventListener('input', onFilterChange);
+        els.filterStatus.addEventListener('change', onFilterChange);
+        els.sortBy.addEventListener('change', onFilterChange);
+        els.sortDirection.addEventListener('change', onFilterChange);
+        els.createSpreadsheetButton.addEventListener('click', createSpreadsheet);
+        els.connectSpreadsheetButton.addEventListener('click', connectSpreadsheet);
+        els.switchSheetButton.addEventListener('click', switchSpreadsheet);
+      }
+
+      function loadBootstrap() {
+        setBusy(true);
+        google.script.run
+          .withSuccessHandler((payload) => {
+            applyBootstrap(payload);
+            if (payload.connectionError) {
+              showMessage(payload.connectionError, 'error');
+            }
+            setBusy(false);
+          })
+          .withFailureHandler((error) => {
+            setBusy(false);
+            handleFailure(error);
+          })
+          .getBootstrapData();
+      }
+
+      function applyBootstrap(payload) {
+        state.isConfigured = !!payload.isConfigured;
+        state.todos = payload.todos || [];
+        state.spreadsheet = payload.spreadsheet || null;
+        state.editingId = null;
+        resetForm();
+        renderShell();
+      }
+
+      function renderShell() {
+        const configured = state.isConfigured;
+        els.setupSection.classList.toggle('visible', !configured);
+        els.workspace.classList.toggle('visible', configured);
+        els.sheetContext.classList.toggle('visible', configured);
+
+        if (configured && state.spreadsheet) {
+          els.sheetName.textContent = state.spreadsheet.name;
+          els.sheetSummary.textContent = `Using the ${state.spreadsheet.sheetName} tab in your connected spreadsheet. You can switch to another sheet any time.`;
+          els.sheetLink.href = state.spreadsheet.url;
+        } else {
+          els.sheetName.textContent = 'Connected spreadsheet';
+          els.sheetSummary.textContent = '';
+          els.sheetLink.href = '#';
+        }
+
+        if (configured) {
+          renderAll();
+        } else {
+          state.todos = [];
+          renderMetrics([]);
+          els.todoGrid.innerHTML = '';
+        }
+      }
+
+      function onFilterChange() {
+        state.filters = {
+          query: els.filterQuery.value.trim(),
+          status: els.filterStatus.value,
+          sortBy: els.sortBy.value,
+          sortDirection: els.sortDirection.value,
+        };
+        renderAll();
+      }
+
+      function createSpreadsheet() {
+        setBusy(true);
+        google.script.run
+          .withSuccessHandler((result) => {
+            applyBootstrap(result.payload);
+            showMessage('A new todo spreadsheet is ready in your Google Drive.', 'success');
+            setBusy(false);
+          })
+          .withFailureHandler((error) => {
+            setBusy(false);
+            handleFailure(error);
+          })
+          .createUserSpreadsheet();
+      }
+
+      function connectSpreadsheet() {
+        const spreadsheetRef = els.spreadsheetRef.value.trim();
+        if (!spreadsheetRef) {
+          showMessage('Paste a Google Sheets URL or spreadsheet ID first.', 'error');
+          return;
+        }
+
+        setBusy(true);
+        google.script.run
+          .withSuccessHandler((result) => {
+            els.spreadsheetRef.value = '';
+            applyBootstrap(result.payload);
+            showMessage('Spreadsheet connected and prepared for todos.', 'success');
+            setBusy(false);
+          })
+          .withFailureHandler((error) => {
+            setBusy(false);
+            handleFailure(error);
+          })
+          .connectExistingSpreadsheet(spreadsheetRef);
+      }
+
+      function switchSpreadsheet() {
+        setBusy(true);
+        google.script.run
+          .withSuccessHandler(() => {
+            state.isConfigured = false;
+            state.spreadsheet = null;
+            state.todos = [];
+            resetForm();
+            renderShell();
+            showMessage('Spreadsheet disconnected. Choose a new one below.', 'success');
+            setBusy(false);
+          })
+          .withFailureHandler((error) => {
+            setBusy(false);
+            handleFailure(error);
+          })
+          .clearUserSpreadsheet();
+      }
+
+      function saveTodo() {
+        const todo = {
+          id: state.editingId,
+          title: els.title.value.trim(),
+          description: els.description.value.trim(),
+          status: els.status.value,
+          expectedDate: els.expectedDate.value,
+          statusUpdateNote: els.statusUpdateNote.value.trim(),
+        };
+
+        if (!todo.title) {
+          showMessage('A title is required.', 'error');
+          return;
+        }
+
+        setBusy(true);
+        google.script.run
+          .withSuccessHandler((result) => {
+            upsertTodo(result.todo);
+            showMessage(state.editingId ? 'Todo updated.' : 'Todo created.', 'success');
+            resetForm();
+            renderAll();
+            setBusy(false);
+          })
+          .withFailureHandler((error) => {
+            setBusy(false);
+            handleFailure(error);
+          })
+          .saveTodo(todo);
+      }
+
+      function toggleStatus(id, status) {
+        setBusy(true);
+        google.script.run
+          .withSuccessHandler((result) => {
+            upsertTodo(result.todo);
+            showMessage(`Marked as ${status}.`, 'success');
+            renderAll();
+            setBusy(false);
+          })
+          .withFailureHandler((error) => {
+            setBusy(false);
+            handleFailure(error);
+          })
+          .setTodoStatus(id, status, '');
+      }
+
+      function addUpdate(id) {
+        const noteField = document.querySelector(`[data-note-for="${id}"]`);
+        const note = noteField.value.trim();
+        if (!note) {
+          showMessage('Write a short status update note first.', 'error');
+          return;
+        }
+
+        setBusy(true);
+        google.script.run
+          .withSuccessHandler((result) => {
+            upsertTodo(result.todo);
+            showMessage('Status update added.', 'success');
+            renderAll();
+            setBusy(false);
+          })
+          .withFailureHandler((error) => {
+            setBusy(false);
+            handleFailure(error);
+          })
+          .addStatusUpdate(id, note);
+      }
+
+      function editTodo(id) {
+        const todo = state.todos.find((item) => item.id === id);
+        if (!todo) {
+          return;
+        }
+
+        state.editingId = id;
+        els.formTitle.textContent = `Edit ${todo.id}`;
+        els.title.value = todo.title || '';
+        els.description.value = todo.description || '';
+        els.status.value = todo.status || 'not done';
+        els.expectedDate.value = todo.expectedDate || '';
+        els.statusUpdateNote.value = '';
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
+
+      function resetForm() {
+        state.editingId = null;
+        els.formTitle.textContent = 'Add Todo';
+        els.title.value = '';
+        els.description.value = '';
+        els.status.value = 'not done';
+        els.expectedDate.value = '';
+        els.statusUpdateNote.value = '';
+      }
+
+      function upsertTodo(todo) {
+        const index = state.todos.findIndex((item) => item.id === todo.id);
+        if (index === -1) {
+          state.todos.unshift(todo);
+        } else {
+          state.todos.splice(index, 1, todo);
+        }
+      }
+
+      function getVisibleTodos() {
+        const query = state.filters.query.toLowerCase();
+        const status = state.filters.status;
+        const sortBy = state.filters.sortBy;
+        const sortDirection = state.filters.sortDirection === 'asc' ? 1 : -1;
+
+        return [...state.todos]
+          .filter((todo) => {
+            const haystack = [todo.id, todo.title, todo.description, todo.statusUpdates]
+              .join(' ')
+              .toLowerCase();
+
+            if (status !== 'all' && todo.status !== status) {
+              return false;
+            }
+
+            if (query && !haystack.includes(query)) {
+              return false;
+            }
+
+            return true;
+          })
+          .sort((a, b) => {
+            const left = (a[sortBy] || '').toString();
+            const right = (b[sortBy] || '').toString();
+            return left.localeCompare(right) * sortDirection;
+          });
+      }
+
+      function renderAll() {
+        const visibleTodos = getVisibleTodos();
+        renderMetrics(visibleTodos);
+        renderTodos(visibleTodos);
+      }
+
+      function renderMetrics(visibleTodos) {
+        const open = state.todos.filter((todo) => todo.status !== 'done').length;
+        const done = state.todos.filter((todo) => todo.status === 'done').length;
+        const dueSoon = state.todos.filter((todo) => {
+          if (todo.status === 'done' || !todo.expectedDate) {
+            return false;
+          }
+          const today = new Date();
+          const due = new Date(todo.expectedDate + 'T00:00:00');
+          const diffDays = Math.ceil((due - today) / 86400000);
+          return diffDays >= 0 && diffDays <= 7;
+        }).length;
+
+        els.openCount.textContent = open;
+        els.doneCount.textContent = done;
+        els.dueSoonCount.textContent = dueSoon;
+        els.filteredCount.textContent = visibleTodos.length;
+      }
+
+      function renderTodos(todos) {
+        if (!todos.length) {
+          els.todoGrid.innerHTML = '<div class="empty-state">No todos match the current filters.</div>';
+          return;
+        }
+
+        els.todoGrid.innerHTML = todos.map((todo) => {
+          const isDone = todo.status === 'done';
+          const created = formatDateTime(todo.createdDate);
+          const expected = todo.expectedDate ? formatDate(todo.expectedDate) : 'No expected date';
+          return `
+            <article class="todo-card ${isDone ? 'done' : ''}">
+              <div class="todo-head">
+                <div>
+                  <h3>${escapeHtml(todo.title || '(Untitled)')}</h3>
+                  <div class="todo-meta">${escapeHtml(todo.id)} · created ${escapeHtml(created)}</div>
+                </div>
+                <span class="pill ${isDone ? 'pill-done' : 'pill-open'}">${escapeHtml(todo.status)}</span>
+              </div>
+              <div class="todo-description">${escapeHtml(todo.description || 'No description')}</div>
+              <div class="todo-meta">Expected date: ${escapeHtml(expected)}</div>
+              <div class="update-box">
+                <strong>Status updates</strong>
+                <div class="update-list">${escapeHtml(todo.statusUpdates || 'No updates yet')}</div>
+              </div>
+              <div class="inline-actions">
+                <button class="secondary" type="button" onclick="editTodo('${escapeAttr(todo.id)}')">Edit</button>
+                <button class="ghost" type="button" onclick="toggleStatus('${escapeAttr(todo.id)}', '${isDone ? 'not done' : 'done'}')">
+                  ${isDone ? 'Mark not done' : 'Mark done'}
+                </button>
+                <button class="ghost" type="button" onclick="toggleNoteBox('${escapeAttr(todo.id)}')">Add update</button>
+              </div>
+              <div class="inline-note" id="note-box-${escapeAttr(todo.id)}">
+                <div class="field" style="margin-top:12px;margin-bottom:10px;">
+                  <label for="note-${escapeAttr(todo.id)}">New status update</label>
+                  <textarea id="note-${escapeAttr(todo.id)}" data-note-for="${escapeAttr(todo.id)}" placeholder="Brief timestamped note"></textarea>
+                </div>
+                <button class="primary" type="button" onclick="addUpdate('${escapeAttr(todo.id)}')">Save update</button>
+              </div>
+            </article>
+          `;
+        }).join('');
+      }
+
+      function toggleNoteBox(id) {
+        const box = document.getElementById(`note-box-${id}`);
+        if (box) {
+          box.classList.toggle('visible');
+        }
+      }
+
+      function setBusy(isBusy) {
+        [
+          els.saveButton,
+          els.createSpreadsheetButton,
+          els.connectSpreadsheetButton,
+          els.switchSheetButton,
+        ].forEach((button) => {
+          if (button) {
+            button.disabled = isBusy;
+          }
+        });
+      }
+
+      function showMessage(text, type) {
+        els.message.className = `message show ${type}`;
+        els.message.textContent = text;
+      }
+
+      function handleFailure(error) {
+        const message = error && error.message ? error.message : String(error);
+        showMessage(message, 'error');
+      }
+
+      function formatDate(value) {
+        if (!value) {
+          return '';
+        }
+        return new Date(value + 'T00:00:00').toLocaleDateString();
+      }
+
+      function formatDateTime(value) {
+        if (!value) {
+          return '';
+        }
+        return new Date(value).toLocaleString();
+      }
+
+      function escapeHtml(value) {
+        return String(value)
+          .replaceAll('&', '&amp;')
+          .replaceAll('<', '&lt;')
+          .replaceAll('>', '&gt;')
+          .replaceAll('"', '&quot;')
+          .replaceAll("'", '&#39;')
+          .replaceAll('\n', '<br>');
+      }
+
+      function escapeAttr(value) {
+        return String(value).replaceAll("'", '&#39;');
+      }
+    </script>
+  </body>
+</html>
