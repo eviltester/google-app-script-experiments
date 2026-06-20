@@ -134,6 +134,20 @@ The generated workbook includes:
 5. Confirm the connected spreadsheet gets a `Todos` tab with the expected headers and formatting.
 6. Confirm you can add, edit, filter, sort, mark complete, and add status updates.
 
+## Revoking access
+
+If a user wants to revoke this app's access to their Google account:
+
+1. Open `https://myaccount.google.com/connections`
+2. Find this Apps Script web app in `Your connections to third-party apps & services`
+3. Open the app entry
+4. Click `Delete all connections you have with ...`
+5. Confirm the removal
+
+Revoking access removes the app's ability to act on that user's behalf until they authorize it again.
+
+This does not automatically delete any spreadsheets that were created or connected earlier. Those remain in the user's Google Drive until they delete them separately.
+
 ## Features
 
 - First-run onboarding to create or connect a spreadsheet
